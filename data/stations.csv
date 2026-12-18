@@ -1,0 +1,13 @@
+station_id,river,description,lat,lon,traced_area_mi2,mean_basin_elev_m,first_wy,last_wy,mean_flow_cfs,mean_flow_kaf_yr,runoff_depth_in_yr,peak_month,apr_jul_share,annual_cv,wettest_wy,driest_wy,cdec_url
+FTO,Feather,Feather R. at Oroville,39.52,-121.55,3770,1529,1971,2025,6108.4,4422,22.0,3,0.382,0.526,2017,1977,https://cdec.water.ca.gov/dynamicapp/staMeta?station_id=FTO
+YRS,Yuba,Yuba R. at Smartsville,39.2236,-121.2937,1254,1392,1971,2025,3140.0,2273,34.0,5,0.423,0.546,2017,1977,https://cdec.water.ca.gov/dynamicapp/staMeta?station_id=YRS
+AMF,American,American R. at Folsom,38.636,-121.2219,1950,1325,1971,2025,3691.9,2673,25.7,5,0.449,0.62,2017,1977,https://cdec.water.ca.gov/dynamicapp/staMeta?station_id=AMF
+CSN,Cosumnes,Cosumnes R. at Michigan Bar,38.5002,-121.0452,545,940,1971,2025,548.5,397,13.7,3,0.316,0.794,1983,1977,https://cdec.water.ca.gov/dynamicapp/staMeta?station_id=CSN
+MKM,Mokelumne,Mokelumne R. at Pardee,38.26,-120.848,589,1629,1971,2025,1039.0,752,23.9,5,0.603,0.595,2017,1977,https://cdec.water.ca.gov/dynamicapp/staMeta?station_id=MKM
+SNS,Stanislaus,Stanislaus R. at Goodwin,37.852,-120.637,1006,1615,1971,2025,1604.8,1162,21.6,5,0.585,0.614,2017,1977,https://cdec.water.ca.gov/dynamicapp/staMeta?station_id=SNS
+TLG,Tuolumne,Tuolumne R. at La Grange,37.666,-120.441,1537,1787,1971,2025,2649.0,1918,23.4,5,0.618,0.585,2017,1977,https://cdec.water.ca.gov/dynamicapp/staMeta?station_id=TLG
+MRC,Merced,Merced R. at Merced Falls,37.5216,-120.3324,1057,1645,1971,2025,1384.6,1002,17.8,5,0.618,0.658,1983,1977,https://cdec.water.ca.gov/dynamicapp/staMeta?station_id=MRC
+SBF,San Joaquin,San Joaquin R. at Millerton,36.9844,-119.7243,1636,2111,1971,2025,2474.6,1792,20.5,5,0.679,0.624,1983,2015,https://cdec.water.ca.gov/dynamicapp/staMeta?station_id=SBF
+KGF,Kings,Kings R. at Pine Flat,36.8305,-119.3362,1504,2330,1971,2025,2335.1,1691,21.1,5,0.709,0.628,2023,2015,https://cdec.water.ca.gov/dynamicapp/staMeta?station_id=KGF
+KWT,Kaweah,Kaweah R. at Terminus,36.4142,-119.0117,618,1605,1971,2025,609.2,441,13.4,5,0.63,0.706,1983,2021,https://cdec.water.ca.gov/dynamicapp/staMeta?station_id=KWT
+KRI,Kern,Kern R. at Isabella,35.649,-118.474,1948,2205,1971,2025,988.1,715,6.9,5,0.631,0.734,1983,2015,https://cdec.water.ca.gov/dynamicapp/staMeta?station_id=KRI

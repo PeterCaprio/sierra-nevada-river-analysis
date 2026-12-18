@@ -1,0 +1,47 @@
+{
+  "profile": "tabular-data-package",
+  "name": "sierra-nevada-natural-flow",
+  "title": "Natural flow of Sierra Nevada west-slope rivers",
+  "description": "DWR full natural flow (FNF) for 12 west-slope rivers, with reservoir climatology and an estimate of water removed above river gauges.",
+  "licenses": [{"name": "CC0-1.0", "title": "Public domain dedication for the derived tables; underlying DWR/USGS data are public agency records", "path": "https://creativecommons.org/publicdomain/zero/1.0/"}],
+  "sources": [
+    {"title": "California DWR full natural flow, via CDEC (sensor 65)", "path": "https://cdec.water.ca.gov"},
+    {"title": "USGS National Water Information System, parameter 00060", "path": "https://waterdata.usgs.gov"}
+  ],
+  "resources": [
+    {"name": "monthly-flow", "path": "monthly_flow.csv", "format": "csv", "schema": {"fields": [
+      {"name": "station_id", "type": "string", "description": "CDEC FNF station"},
+      {"name": "river", "type": "string"},
+      {"name": "water_year", "type": "integer", "description": "October to September; the first year of each record is partial"},
+      {"name": "month", "type": "integer", "constraints": {"minimum": 1, "maximum": 12}},
+      {"name": "date", "type": "string", "description": "calendar year-month, YYYY-MM"},
+      {"name": "flow_cfs", "type": "number", "description": "mean flow for the month, cubic feet per second"},
+      {"name": "volume_af", "type": "integer", "description": "monthly volume, acre-feet (CDEC value as published)"}],
+      "primaryKey": ["station_id", "date"]}},
+    {"name": "stations", "path": "stations.csv", "format": "csv", "schema": {"fields": [
+      {"name": "station_id", "type": "string"}, {"name": "river", "type": "string"}, {"name": "description", "type": "string"},
+      {"name": "lat", "type": "number"}, {"name": "lon", "type": "number"},
+      {"name": "traced_area_mi2", "type": "integer", "description": "drainage area traced from 120 m terrain data, not an official figure"},
+      {"name": "mean_basin_elev_m", "type": "integer"},
+      {"name": "first_wy", "type": "integer"}, {"name": "last_wy", "type": "integer"},
+      {"name": "mean_flow_cfs", "type": "number"}, {"name": "mean_flow_kaf_yr", "type": "integer"},
+      {"name": "runoff_depth_in_yr", "type": "number"}, {"name": "peak_month", "type": "integer"},
+      {"name": "apr_jul_share", "type": "number"}, {"name": "annual_cv", "type": "number"},
+      {"name": "wettest_wy", "type": "integer"}, {"name": "driest_wy", "type": "integer"}, {"name": "cdec_url", "type": "string"}],
+      "primaryKey": "station_id"}},
+    {"name": "reservoirs", "path": "reservoirs.csv", "format": "csv", "schema": {"fields": [
+      {"name": "reservoir_id", "type": "string"}, {"name": "reservoir", "type": "string"}, {"name": "river", "type": "string"},
+      {"name": "first_wy", "type": "integer"}, {"name": "last_wy", "type": "integer"}, {"name": "month", "type": "integer"},
+      {"name": "inflow_cfs", "type": "number", "description": "operator-computed inflow, CDEC sensor 76"},
+      {"name": "release_cfs", "type": "number", "description": "CDEC sensor 23"},
+      {"name": "storage_kaf", "type": "number", "description": "CDEC sensor 15"},
+      {"name": "natural_flow_cfs", "type": "number", "description": "FNF over the same water years"}]}},
+    {"name": "withdrawals", "path": "withdrawals.csv", "format": "csv", "schema": {"fields": [
+      {"name": "station_id", "type": "string"}, {"name": "river", "type": "string"},
+      {"name": "first_wy", "type": "integer"}, {"name": "last_wy", "type": "integer"}, {"name": "n_water_years", "type": "integer"},
+      {"name": "natural_mean_cfs", "type": "number"}, {"name": "measured_mean_cfs", "type": "number"},
+      {"name": "difference_cfs", "type": "number"},
+      {"name": "difference_kaf_yr", "type": "number", "description": "natural minus measured; includes municipal exports, not only agriculture"},
+      {"name": "fraction_of_natural_removed", "type": "number"}]}}
+  ]
+}

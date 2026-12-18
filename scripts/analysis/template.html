@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rivers of the Western Sierra Nevada — Flow Compared</title>
+<meta name="claude:search" content="A data story comparing the natural (unimpaired) monthly flow of 12 rivers draining the west slope of California's Sierra Nevada, using DWR full natural flow records. Includes rankings, seasonal heatmaps, drought and flood years, and an animated month-by-month terrain map of the five largest rivers. Also known as a hydrology dashboard or river flow atlas.">
+<style>
+:root{
+  color-scheme:light;
+  --plane:#fbf8ee; --surface:#fbf8ee; --ink:#0d0d0d; --ink2:#3a3a36; --grid:#d8d3c2; --axis:#0d0d0d; --ring:rgba(0,0,0,.25);
+  --s1:#2a6496; --s2:#1a1a1a; --hi:#2a6496; --lo:#a9bccd; --wash:rgba(42,100,150,.10);
+  --map-line:rgba(34,34,32,.32); --halo:rgba(255,253,246,.85);
+}
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme:dark;
+    --plane:#181713; --surface:#181713; --ink:#f4f0e2; --ink2:#c9c5b5; --grid:#3a382f; --axis:#f4f0e2; --ring:rgba(255,250,225,.3);
+    --s1:#5b9bd0; --s2:#f4f0e2; --hi:#5b9bd0; --lo:#4a6076; --wash:rgba(91,155,208,.14);
+    --map-line:rgba(236,232,218,.35); --halo:rgba(37,36,32,.85);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --plane:#181713; --surface:#181713; --ink:#f4f0e2; --ink2:#c9c5b5; --grid:#3a382f; --axis:#f4f0e2; --ring:rgba(255,250,225,.3);
+  --s1:#5b9bd0; --s2:#f4f0e2; --hi:#5b9bd0; --lo:#4a6076; --wash:rgba(91,155,208,.14);
+  --map-line:rgba(236,232,218,.35); --halo:rgba(37,36,32,.85);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--plane);color:var(--ink);font:17px/1.6 "Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua","URW Palladio L",Georgia,serif;-webkit-font-smoothing:antialiased}
+a{color:var(--s1)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header.top{padding:40px 0 0}
+.kicker{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);font-weight:600}
+h1{font-size:clamp(28px,4.5vw,42px);line-height:1.1;letter-spacing:-.01em;margin:10px 0 12px;font-weight:700;max-width:28ch}
+.dek{font-size:clamp(17px,2.2vw,20px);color:var(--ink2);max-width:62ch;margin:0}
+.themebtn{position:fixed;top:14px;right:14px;z-index:20;border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13px 'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua','URW Palladio L',Georgia,serif;cursor:pointer}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:10px 28px;align-items:end;margin:36px 0 8px;padding:28px;background:var(--surface);border:1px solid var(--ring);border-radius:4px}
+.hero .big{font-size:clamp(64px,12vw,120px);line-height:.9;font-weight:700;letter-spacing:-.04em;color:var(--s1)}
+.hero p{margin:0;max-width:56ch;font-size:17px}
+.hero small{display:block;color:var(--ink2);font-size:13px;margin-top:8px}
+@media(max-width:620px){.hero{grid-template-columns:1fr}}
+section{padding:40px 0 4px}
+section>.wrap>h2{font-size:22px;line-height:1.2;margin:0 0 6px;font-weight:650}
+.lede{color:var(--ink2);max-width:68ch;margin:0 0 22px}
+.lede b,.lede strong{color:var(--ink);font-weight:600}
+.num{font-size:12px;font-weight:700;color:var(--s1);letter-spacing:.1em}
+.card{background:var(--surface);border:1px solid var(--ring);border-radius:4px;padding:20px 20px 14px;position:relative}
+.card h3{margin:0 0 2px;font-size:15px;font-weight:650}
+.card .sub{margin:0 0 12px;font-size:13px;color:var(--ink2)}
+.note{font-size:12.5px;color:var(--ink2);margin:10px 0 4px;max-width:90ch}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+svg text{font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua","URW Palladio L",Georgia,serif}
+.ax{fill:var(--ink2);font-size:13px}
+.lab{fill:var(--ink);font-size:14px}
+.val{fill:var(--ink);font-size:14px;font-weight:600}
+.grid line{stroke:var(--grid);stroke-width:1}
+.base{stroke:var(--axis);stroke-width:1}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--ink2);margin:6px 0 2px;align-items:center}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.ctl2{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.seg{display:inline-flex;border:1px solid var(--ring);border-radius:999px;padding:3px;background:var(--plane)}
+.seg button{border:0;background:transparent;color:var(--ink2);font:600 14px 'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua','URW Palladio L',Georgia,serif;padding:6px 12px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--ring)}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:14px;margin-top:10px}
+.vp{border-top:1px solid var(--grid);padding-top:10px}
+.vp h4{margin:0;font-size:13.5px;font-weight:650}
+.vp .big{font-size:34px;line-height:1.05;font-weight:700;letter-spacing:-.03em}
+.vp .big small{font-size:13px;font-weight:600;color:var(--ink2);letter-spacing:0}
+.vp p{margin:0 0 4px;font-size:12px;color:var(--ink2)}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:22px 28px;margin-top:12px}
+.dp h4{margin:0;font-size:14px;font-weight:650;display:flex;gap:8px;align-items:baseline}
+.dp h4 span{font-weight:500;color:var(--ink2);font-size:12px}
+.dp p{margin:2px 0 4px;font-size:12px;color:var(--ink2)}
+.legend i.ln{height:2px;width:16px;border-radius:2px;vertical-align:3px}
+.tip{position:fixed;z-index:50;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--ring);box-shadow:0 8px 30px rgba(0,0,0,.18);border-radius:10px;padding:9px 12px;font-size:12.5px;line-height:1.45;max-width:260px;opacity:0;transition:opacity .08s}
+.tip b{font-weight:650}.tip .m{color:var(--ink2)}
+.tip table{border-collapse:collapse}.tip td{padding:0 8px 0 0}
+/* regime cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.mini{background:var(--surface);border:1px solid var(--ring);border-radius:14px;padding:12px 12px 6px}
+.mini h4{margin:0;font-size:13.5px;font-weight:650;display:flex;justify-content:space-between;gap:8px}
+.mini h4 span{font-weight:500;color:var(--ink2);font-size:12px}
+.mini p{margin:0 0 4px;font-size:11.5px;color:var(--ink2)}
+/* map */
+.mapsec{display:grid;grid-template-columns:minmax(0,520px) 1fr;gap:24px;align-items:start}
+@media(max-width:900px){.mapsec{grid-template-columns:1fr}}
+.mapbox{position:relative;width:100%;aspect-ratio:var(--ar,2991/3670);border-radius:14px;overflow:hidden;border:1px solid var(--ring);background:var(--hs) center/100% 100% no-repeat,var(--surface)}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%}
+.mapbox .ov{position:absolute;inset:0;pointer-events:none}
+.gl{position:absolute;transform:translate(-100%,-50%);font-size:12.5px;line-height:1.15;text-align:right;color:var(--ink);text-shadow:0 0 3px var(--halo),0 0 3px var(--halo),0 0 6px var(--halo);white-space:nowrap;padding-right:12px;font-weight:600}
+.gl small{display:block;font-weight:500;color:var(--ink2);font-size:11.5px}
+.pl{position:absolute;transform:translate(6px,-50%);font-size:10.5px;color:var(--ink2);text-shadow:0 0 3px var(--halo),0 0 3px var(--halo);white-space:nowrap;letter-spacing:.02em}
+.pd{position:absolute;width:4px;height:4px;border-radius:50%;background:var(--ink2);transform:translate(-50%,-50%);opacity:.7}
+.mname{position:absolute;left:14px;bottom:10px;font-size:clamp(26px,5vw,40px);font-weight:700;letter-spacing:-.03em;color:var(--ink);text-shadow:0 0 6px var(--halo),0 0 10px var(--halo)}
+.mname small{display:block;font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--ink2);text-transform:uppercase;margin-top:-4px}
+.ctl{display:flex;gap:12px;align-items:center;margin:0 0 14px}
+.ctl button{border:1px solid var(--ring);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 15px 'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua','URW Palladio L',Georgia,serif;cursor:pointer;min-width:84px}
+.ctl input[type=range]{flex:1;accent-color:var(--s1);height:28px}
+.mlabels{display:flex;justify-content:space-between;font-size:11px;color:var(--ink2);margin:-8px 0 14px;padding:0 4px}
+.mlabels span{cursor:pointer;width:8.33%;text-align:center}.mlabels span.on{color:var(--ink);font-weight:700}
+.rrow{display:grid;grid-template-columns:78px 1fr 70px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--grid);font-size:13.5px}
+.rrow:first-child{border-top:0}
+.rrow b{font-weight:650}.rrow .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:650}
+.rrow .v small{display:block;font-weight:500;color:var(--ink2);font-size:11.5px}
+.sm{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:22px}
+@media(max-width:900px){.sm{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:560px){.sm{grid-template-columns:repeat(3,1fr);gap:6px}}
+.sm .mapbox{border-radius:8px;cursor:pointer;outline:2px solid transparent;outline-offset:2px}
+.sm .mapbox.on{outline-color:var(--s1)}
+.sm .mn{position:absolute;left:7px;top:5px;font-size:13px;font-weight:700;color:var(--ink);text-shadow:0 0 4px var(--halo),0 0 4px var(--halo)}
+.sm .tt{position:absolute;right:6px;bottom:5px;font-size:10.5px;color:var(--ink);font-weight:600;text-shadow:0 0 4px var(--halo),0 0 4px var(--halo)}
+.lgd{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--ink2);margin-top:14px;flex-wrap:wrap}
+.lgd canvas{width:180px;height:10px;border-radius:5px;display:block}
+/* table */
+.tw{overflow:auto;border-radius:12px;border:1px solid var(--ring);background:var(--surface)}
+table.dt{border-collapse:collapse;width:100%;font-size:13px;min-width:820px}
+.dt th,.dt td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}
+.dt th:first-child,.dt td:first-child{text-align:left}
+.dt th{font-weight:600;color:var(--ink2);font-size:12px;cursor:pointer;position:sticky;top:0;background:var(--surface)}
+.dt td{font-variant-numeric:tabular-nums}
+.dt tr:last-child td{border-bottom:0}
+.rabbit{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.rabbit div{background:var(--surface);border:1px solid var(--ring);border-radius:14px;padding:16px}
+.rabbit h4{margin:0 0 6px;font-size:14.5px}
+.rabbit p{margin:0;font-size:13.5px;color:var(--ink2)}
+footer{padding:40px 0 70px;color:var(--ink2);font-size:12.5px}
+footer p{max-width:100ch;margin:0 0 8px}
+
+/* editorial print style */
+body{font-size:18px}
+.kicker{color:var(--ink);font-weight:700}
+h1{font-size:clamp(34px,5.5vw,54px);line-height:1.05;letter-spacing:-.015em;font-weight:700;max-width:22ch;color:var(--ink)}
+.dek{color:var(--ink);font-size:clamp(18px,2.2vw,21px);max-width:70ch}
+section{padding:44px 0 6px}
+section>.wrap>h2{font-size:clamp(26px,3.4vw,34px);font-weight:700;letter-spacing:-.01em;margin:0 0 6px;padding-top:12px;border-top:3px solid var(--ink)}
+.lede{color:var(--ink);font-size:18px}
+.lede b{font-weight:700}
+.card{background:transparent;border:0;border-radius:0;padding:0}
+.card h3{font-size:18px;font-weight:700}
+.card .sub{font-size:15px;color:var(--ink2)}
+.note{font-size:14px;color:var(--ink2)}
+.ax{fill:var(--ink);font-size:14px;font-weight:700}
+.lab{font-size:15px}.val{font-size:15px;font-weight:700}
+.grid line{stroke:var(--grid);stroke-dasharray:3 3}
+.base{stroke:var(--axis);stroke-width:2}
+.mini{background:transparent;border:0;border-top:1px solid var(--ink);border-radius:0;padding:8px 0 4px}
+.mini h4,.vp h4,.dp h4{font-size:16px;font-weight:700}
+.vp{border-top:1px solid var(--ink)}
+.vp .big{font-weight:700}
+.tw{border:0;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);border-radius:0;background:transparent}
+.dt th{background:var(--plane);color:var(--ink);font-weight:700;font-size:14px}
+.dt th,.dt td{border-bottom:1px solid var(--grid)}
+.dt td{font-size:15px}
+.mapbox{border-radius:0;border:1px solid var(--ink)}
+.sm .mapbox{border-radius:0}
+.seg{border-color:var(--ink);background:transparent;border-radius:0}
+.seg button{border-radius:0;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--plane);box-shadow:none}
+.ctl button,.themebtn{border-radius:0;border-color:var(--ink);background:transparent}
+.rrow{border-top:1px solid var(--ink)}
+.legend,.lgd{color:var(--ink)}
+.tip{border-radius:0;border-color:var(--ink);box-shadow:none}
+footer{border-top:3px solid var(--ink);margin-top:40px}
+</style>
+</head>
+<body>
+<button class="themebtn" id="themebtn" aria-label="Toggle light and dark theme">Light / dark</button>
+<div class="tip" id="tip" role="status"></div>
+
+<header class="top"><div class="wrap">
+  <div class="kicker">Sierra Nevada west slope · DWR full natural flow</div>
+  <h1>Rivers of the Western Sierra Nevada</h1>
+  <p class="dek">Monthly natural (unimpaired) flow of 12 west-slope rivers, water years 1971–2025, from California DWR. <span id="heroTxt"></span></p>
+</div></header>
+
+<section id="s1"><div class="wrap">
+  <h2>Annual flow</h2>
+  <p class="lede">Mean annual natural flow in cfs. The Feather carries about 6,100 cfs, then the American (3,700) and Yuba (3,100). The Kings is a close sixth.</p>
+  <div class="card">
+    <h3>Mean annual flow by river</h3>
+    <p class="sub">cfs, water years 1971–2025 · dark blue = five largest</p>
+    <div id="c-rank"></div>
+    <div class="note">Full natural flow (FNF) is DWR's estimate of runoff with dams and diversions removed, so it is a reconstruction, not a gauge reading. 1 cfs for a year ≈ 724 acre-feet.</div>
+  </div>
+</div></section>
+
+<section id="s2"><div class="wrap">
+  <h2>Runoff depth</h2>
+  <p class="lede">Flow divided by drainage area gives inches of runoff per year. The Yuba (34) and American (26) shed the most; the Kern (7) the least.</p>
+  <div class="card">
+    <h3>Runoff depth</h3>
+    <p class="sub">inches per year over the drainage area upstream of the natural-flow point</p>
+    <div id="c-depth"></div>
+    <div class="note">Areas are traced from a 120 m terrain model, within about 10% of published values except the Yuba (+13%, so its depth is probably nearer 38 in).</div>
+  </div>
+</div></section>
+
+<section id="s3"><div class="wrap">
+  <h2>Seasonality</h2>
+  <p class="lede">Share of each river's natural annual flow by month. Only the Feather and Cosumnes peak in March; the rest peak in May. April–July carries about a third of the Cosumnes' flow and over 70% of the Kings'.</p>
+  <div class="card">
+    <h3>Share of annual flow, by month</h3>
+    <p class="sub">rows run north to south · water year (October to September) · dot marks the peak month</p>
+    <div id="c-heat"></div>
+    <div class="lgd"><span>0%</span><canvas id="heatlg" width="180" height="10"></canvas><span id="heatmax"></span></div>
+  </div>
+  <div class="two" style="margin-top:20px">
+    <div class="card">
+      <h3>Snowmelt share vs. basin elevation</h3>
+      <p class="sub" id="elevSub1"></p>
+      <div id="c-elev1"></div>
+    </div>
+    <div class="card">
+      <h3>Runoff depth vs. basin elevation</h3>
+      <p class="sub" id="elevSub2"></p>
+      <div id="c-elev2"></div>
+      <div class="note">Mean elevation of the basin above each point, from the terrain model.</div>
+    </div>
+  </div>
+</div></section>
+
+<section id="s4"><div class="wrap">
+  <h2>Hydrographs</h2>
+  <p class="lede">Line: mean flow by month. Band: 10th–90th percentile of individual years.</p>
+  <div class="cards" id="c-cards"></div>
+</div></section>
+
+<section id="s5"><div class="wrap">
+  <h2>Variability</h2>
+  <p class="lede" id="varLede"></p>
+  <div class="card">
+    <div class="ctl2"><div><h3>Peak-month flow, 2015–2024</h3><p class="sub">each bar is one water year's highest monthly mean flow · each river on its own scale</p></div>
+      <div class="seg" role="group" aria-label="Rank rivers by"><button data-m="ratio" aria-pressed="true">Wet ÷ dry ratio</button><button data-m="diff" aria-pressed="false">Difference in cfs</button></div></div>
+    <div class="legend"><span><i style="background:var(--s1)"></i>wettest year of the decade</span><span><i style="background:var(--s2)"></i>driest year of the decade</span><span><i style="background:var(--lo)"></i>other years</span></div>
+    <div id="c-var" class="vgrid"></div>
+    <div class="note">Peak month is the month of highest mean flow in each water year.</div>
+  </div>
+</div></section>
+
+<section id="s5b"><div class="wrap">
+  <h2>Dams</h2>
+  <p class="lede" id="damLede"></p>
+  <div class="card">
+    <h3>Reservoir inflow and release</h3>
+    <p class="sub">monthly mean inflow, release and natural flow (cfs), storage below · CDEC, 1995–2025 where available</p>
+    <div class="legend"><span><i class="ln" style="background:var(--s1)"></i>inflow</span><span><i class="ln" style="background:var(--s2)"></i>release (outflow)</span><span><i class="ln" style="background:var(--ink2);opacity:.7;height:0;border-top:2px dashed var(--ink2)"></i>natural flow (DWR FNF)</span><span><i style="background:var(--ink2);opacity:.4"></i>storage</span></div>
+    <div id="c-dams" class="dgrid"></div>
+    <div class="note">Reservoir inflow is computed by operators from storage change plus releases. The dashed natural-flow line is a separate DWR estimate at a slightly different location.</div>
+  </div>
+  <div class="card" style="margin-top:20px">
+    <h3>Rivers with the most agricultural withdrawals</h3>
+    <p class="sub">natural flow minus measured flow at the gauge, thousand acre-feet per year, ranked</p>
+    <div id="c-dam-gauge"></div>
+    <div class="note">An estimate, not a reported withdrawal figure: it is everything diverted or exported above the gauge, which includes some municipal supply (Hetch Hetchy on the Tuolumne, East Bay MUD on the Mokelumne). Measured flow is from USGS and CDEC gauge records for the same water years. Yuba and Kern are omitted because their old gauges are too far from the natural-flow points to compare.</div>
+  </div>
+</div></section>
+
+<section id="s6"><div class="wrap">
+  <h2>Monthly flow map</h2>
+  <p class="lede">Mean natural flow by month for the five largest rivers. Use the slider or play button.</p>
+  <div class="mapsec">
+    <div>
+      <div class="mapbox" id="bigmap"><svg id="bigsvg" preserveAspectRatio="none" aria-label="Terrain map with river flow for the selected month"></svg><div class="ov" id="bigov"></div><div class="mname" id="mname"></div></div>
+      <div class="lgd"><span>flow</span><canvas id="maplg" width="180" height="10"></canvas><span>20 → 12,000 cfs (log)</span></div>
+    </div>
+    <div>
+      <div class="ctl"><button id="play">▶ Play</button><input id="mslider" type="range" min="0" max="11" step="1" value="6" aria-label="Month"></div>
+      <div class="mlabels" id="mlabels"></div>
+      <div class="card" style="padding:8px 18px">
+        <div id="mrows"></div>
+      </div>
+      <p class="note">Rivers are traced from 120 m terrain data, so tributary detail is schematic. Dots mark each river's natural-flow point.</p>
+    </div>
+  </div>
+  <div class="sm" id="minis" aria-label="All twelve months"></div>
+</div></section>
+
+<section id="s7"><div class="wrap">
+  <h2>Data</h2>
+  <p class="lede">Click a column to sort. Source links go to CDEC station pages.</p>
+  <div class="tw"><table class="dt" id="dtable"></table></div>
+</div></section>
+
+
+<footer><div class="wrap">
+  <p><b>Data.</b> California DWR full natural flow via CDEC (sensor 65, monthly, converted to cfs), water years 1971–2025; an estimate whose uncertainty grows further back. Stations: FTO Feather, YRS Yuba, AMF American, CSN Cosumnes, MKM Mokelumne, SNS Stanislaus, TLG Tuolumne, MRC Merced, SBF San Joaquin, KGF Kings, KWT Kaweah, KRI Kern. Bear and Tule are omitted (no FNF series).</p>
+  <p><b>Measured flow</b> is USGS NWIS (00060) plus CDEC reservoir outflow (Feather = Oroville, Kings after 1990 = Pine Flat, Kaweah after 1990 = Terminus). Reservoir inflow, release and storage are CDEC sensors 76, 23 and 15. <b>Basins, elevation and depth</b> are traced from AWS Terrain Tiles (about 120 m); depth uses the traced area. Retrieved December 2026.</p>
+</div></footer>
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+
+<script>
+const D=__DATA__;
+const HS_L="__HSL__";
+const HS_D="__HSD__";
+const STR={};
+/* ---------- helpers ---------- */
+const NS='http://www.w3.org/2000/svg';
+const $=(s,r=document)=>r.querySelector(s);
+function S(tag,at,par){const e=document.createElementNS(NS,tag);if(at)for(const k in at)e.setAttribute(k,at[k]);if(par)par.appendChild(e);return e}
+const f0=n=>Math.round(n).toLocaleString('en-US');
+const MO=['Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep'];
+const MOF=['October','November','December','January','February','March','April','May','June','July','August','September'];
+const MNUM=[10,11,12,1,2,3,4,5,6,7,8,9];
+D.rivers.forEach(r=>{r.ft=r.elev*3.28084});
+const R=D.rivers, byId=Object.fromEntries(R.map(r=>[r.id,r]));
+const lab=r=>r.name;
+let dark=false;
+function isDark(){const t=document.documentElement.getAttribute('data-theme');if(t)return t==='dark';return matchMedia('(prefers-color-scheme: dark)').matches}
+function hexRGB(h){h=h.replace('#','');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))}
+function lerpStops(stops,t){t=Math.max(0,Math.min(1,t));const n=stops.length-1,x=t*n,i=Math.min(n-1,Math.floor(x)),f=x-i;const a=hexRGB(stops[i]),b=hexRGB(stops[i+1]);return'rgb('+[0,1,2].map(k=>Math.round(a[k]+(b[k]-a[k])*f)).join(',')+')'}
+const BLUE=['#cce3fd','#b6d5f8','#9dc8f7','#84b9f3','#6aabf1','#519ced','#338ced','#257de0','#2370cd','#1b64be','#1757ac','#0f4a96','#0e3d7e'];
+function seq(t){ // magnitude: light->dark on light surface, dim->bright on dark
+  return dark? lerpStops([...BLUE].reverse().slice(0,12).map((c,i,a)=>a[i]),t*0.92+0.04) : lerpStops(BLUE.slice(2),1-(1-t)*1 ) }
+function seqL(t){return lerpStops(BLUE.slice(1).reverse(),1-t)} // light: t=0 pale ... t=1 deep
+function seqD(t){return lerpStops(['#16263d','#1757ac','#338ced','#84b9f3','#cce3fd'],t)}
+function sq(t){return dark?seqD(t):lerpStops(['#e6ecef','#a9c3d9','#5b8fb8','#2a6496','#163c5e'],t)}
+function div(x){ // x in [-1,1], + wet(blue) / - dry(red)
+  const mid=dark?'#383838':'#efefef', blue=dark?'#338ced':'#1757ac', red=dark?'#eb6263':'#c4302f';
+  const a=Math.min(1,Math.abs(x)); return lerpStops([mid,(x>=0?blue:red)],Math.pow(a,.85))}
+const tip=$('#tip');
+function showTip(html,e){tip.innerHTML=html;tip.style.opacity=1;const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-14;tip.style.left=Math.max(6,x)+'px';tip.style.top=Math.max(6,y)+'px'}
+function hideTip(){tip.style.opacity=0}
+function hover(el,fn){el.addEventListener('pointermove',e=>showTip(fn(e),e));el.addEventListener('pointerleave',hideTip);el.addEventListener('pointerdown',e=>showTip(fn(e),e))}
+function barPath(x,y,w,h,r){ // rounded right end, square at baseline (left)
+  r=Math.min(r,w/2,h/2);return`M${x},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h-r}Q${x+w},${y+h} ${x+w-r},${y+h}H${x}Z`}
+function width(el){return Math.max(280,el.clientWidth)}
+function niceStep(v){const p=Math.pow(10,Math.floor(Math.log10(v)));for(const m of[1,2,2.5,5,10])if(m*p>=v*.999)return m*p}
+function niceMax(v){const s=niceStep(v/5);return Math.ceil(v/s)*s}
+
+/* ---------- derived numbers ---------- */
+const totalMean=R.reduce((s,r)=>s+r.mean,0);
+const ranked=[...R].sort((a,b)=>b.mean-a.mean);
+const top5=ranked.slice(0,5);
+const top5share=top5.reduce((s,r)=>s+r.mean,0)/totalMean;
+
+/* ---------- 01 rank ---------- */
+function chartRank(){
+  const el=$('#c-rank');el.innerHTML='';const W=width(el),rowH=32,m={l:104,r:60,t:6,b:26},H=m.t+m.b+ranked.length*rowH;
+  const svg=S('svg',{width:W,height:H,viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Bar chart of mean annual flow by river'},el);
+  const max=niceMax(ranked[0].mean*1.02),x=v=>m.l+(W-m.l-m.r)*v/max;
+  const g=S('g',{class:'grid'},svg);
+  const stp=niceStep(max/5);for(let v=0;v<=max+1;v+=stp){S('line',{x1:x(v),x2:x(v),y1:m.t,y2:H-m.b},g);S('text',{x:x(v),y:H-8,'text-anchor':'middle',class:'ax'},svg).textContent=f0(v)}
+  ranked.forEach((r,i)=>{const y=m.t+i*rowH+(rowH-20)/2,w=Math.max(3,x(r.mean)-m.l);
+    S('text',{x:m.l-10,y:y+14,'text-anchor':'end',class:'lab'},svg).textContent=lab(r);
+    const p=S('path',{d:barPath(m.l,y,w,20,4),fill:i<5?'var(--hi)':'var(--lo)'},svg);
+    S('text',{x:m.l+w+8,y:y+14.5,class:'val'},svg).textContent=f0(r.mean);
+    const hit=S('rect',{x:0,y:y-6,width:W,height:rowH,fill:'transparent'},svg);
+    hover(hit,()=>`<b>${r.full}</b><br>Mean ${f0(r.mean)} cfs · ${f0(r.taf)} thousand acre-ft/yr<br><span class="m">${r.area.toLocaleString()} mi² · water years ${r.wy0}–${r.wy1}</span>`)});
+  S('line',{x1:m.l,x2:m.l,y1:m.t,y2:H-m.b,class:'base'},svg);
+}
+/* ---------- 02 depth ---------- */
+function chartDepth(){
+  const el=$('#c-depth');el.innerHTML='';const W=width(el),rowH=30;const rows=[...R].sort((a,b)=>b.depth-a.depth);const m={l:104,r:60,t:6,b:26},H=m.t+m.b+rows.length*rowH;
+  const svg=S('svg',{width:W,height:H,viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Dot plot of runoff depth'},el);
+  const max=40,x=v=>m.l+(W-m.l-m.r)*v/max;const g=S('g',{class:'grid'},svg);
+  for(let v=0;v<=max;v+=5){S('line',{x1:x(v),x2:x(v),y1:m.t,y2:H-m.b},g);S('text',{x:x(v),y:H-8,'text-anchor':'middle',class:'ax'},svg).textContent=v+(v==40?' in':'')}
+  rows.forEach((r,i)=>{const y=m.t+i*rowH+rowH/2,c='var(--s1)';
+    S('text',{x:m.l-10,y:y+4.5,'text-anchor':'end',class:'lab'},svg).textContent=lab(r);
+    S('line',{x1:x(0),x2:x(r.depth),y1:y,y2:y,stroke:c,'stroke-width':2,'stroke-linecap':'round',opacity:.85},svg);
+    S('circle',{cx:x(r.depth),cy:y,r:6,fill:c,stroke:'var(--surface)','stroke-width':2},svg);
+    S('text',{x:x(r.depth)+13,y:y+4.5,class:'val'},svg).textContent=r.depth.toFixed(1);
+    const hit=S('rect',{x:0,y:y-rowH/2,width:W,height:rowH,fill:'transparent'},svg);
+    hover(hit,()=>`<b>${r.full}</b><br>${r.depth.toFixed(1)} in/yr over ${r.area.toLocaleString()} mi²<br><span class="m">${f0(r.mean)} cfs mean</span>`)});
+  S('line',{x1:m.l,x2:m.l,y1:m.t,y2:H-m.b,class:'base'},svg);
+}
+/* ---------- 03 heat ---------- */
+function chartHeat(){
+  const el=$('#c-heat');el.innerHTML='';const W=width(el),rowH=28,m={l:104,r:6,t:24,b:4},H=m.t+m.b+R.length*rowH;
+  const svg=S('svg',{width:W,height:H,viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Heatmap of monthly share of annual flow'},el);
+  const cw=(W-m.l-m.r)/12;const mx=Math.max(...R.flatMap(r=>r.share));
+  MO.forEach((mo,j)=>S('text',{x:m.l+cw*(j+.5),y:15,'text-anchor':'middle',class:'ax'},svg).textContent=mo);
+  R.forEach((r,i)=>{const y=m.t+i*rowH;S('text',{x:m.l-10,y:y+rowH/2+4.5,'text-anchor':'end',class:'lab'},svg).textContent=lab(r);
+    r.share.forEach((s,j)=>{const x=m.l+cw*j;
+      const rc=S('rect',{x:x+1,y:y+1,width:cw-2,height:rowH-2,rx:3,fill:sq(s/mx)},svg);
+      hover(rc,()=>`<b>${r.name} · ${MOF[j]}</b><br>${(s*100).toFixed(1)}% of annual flow<br><span class="m">mean ${f0(r.clim[j])} cfs</span>`);
+      if(MNUM[j]===r.peak){S('circle',{cx:x+cw/2,cy:y+rowH/2,r:3.5,fill:s/mx>.45?'#fff':(dark?'#fff':'#191919'),'pointer-events':'none'},svg)}})});
+  $('#heatmax').textContent=(mx*100).toFixed(0)+'%';
+  const cv=$('#heatlg'),ctx=cv.getContext('2d');for(let i=0;i<180;i++){ctx.fillStyle=sq(i/179);ctx.fillRect(i,0,1,10)}
+}
+/* ---------- 03 elevation scatters ---------- */
+function pearson(a,b){const n=a.length,ma=a.reduce((s,v)=>s+v,0)/n,mb=b.reduce((s,v)=>s+v,0)/n;let sab=0,saa=0,sbb=0;for(let i=0;i<n;i++){sab+=(a[i]-ma)*(b[i]-mb);saa+=(a[i]-ma)**2;sbb+=(b[i]-mb)**2}return sab/Math.sqrt(saa*sbb)}
+function scatter(el,cfg){
+  el.innerHTML='';const W=width(el),H=Math.max(320,Math.min(400,W*.8)),m={l:44,r:14,t:10,b:44};
+  const svg=S('svg',{width:W,height:H,viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':cfg.aria},el);
+  const x0=1500,x1=9000,x=v=>m.l+(W-m.l-m.r)*(v-x0)/(x1-x0),y=v=>H-m.b-(H-m.t-m.b)*v/cfg.ymax;
+  const g=S('g',{class:'grid'},svg);
+  for(let v=0;v<=cfg.ymax+1e-9;v+=cfg.ystep){S('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v)},g);S('text',{x:m.l-8,y:y(v)+4,'text-anchor':'end',class:'ax'},svg).textContent=cfg.yfmt(v)}
+  [2000,4000,6000,8000].forEach(v=>S('text',{x:x(v),y:H-24,'text-anchor':'middle',class:'ax'},svg).textContent=f0(v));
+  S('text',{x:(m.l+W-m.r)/2,y:H-6,'text-anchor':'middle',class:'ax'},svg).textContent='mean basin elevation (ft)';
+  S('line',{x1:m.l,x2:W-m.r,y1:H-m.b,y2:H-m.b,class:'base'},svg);
+  const pts=R.map(r=>({r,px:x(r.ft),py:y(cfg.yfn(r))}));
+  pts.forEach(p=>{const c=S('circle',{cx:p.px,cy:p.py,r:5.5,fill:'var(--s1)',stroke:'var(--surface)','stroke-width':2},svg);
+    hover(c,()=>`<b>${p.r.full}</b><br>${cfg.tip(p.r)}<br><span class="m">mean basin elevation ${f0(p.r.ft)} ft (${f0(p.r.elev)} m) · ${p.r.area.toLocaleString()} mi²</span>`)});
+  const boxes=pts.map(p=>({x:p.px-7,y:p.py-7,w:14,h:14}));
+  const fits=b=>!boxes.some(o=>b.x<o.x+o.w&&b.x+b.w>o.x&&b.y<o.y+o.h&&b.y+b.h>o.y)&&b.x>=0&&b.x+b.w<=W&&b.y>=0&&b.y+b.h<=H-m.b;
+  [...pts].sort((a,b)=>b.r.mean-a.r.mean).forEach(p=>{const t=lab(p.r),w=t.length*6.6+4;
+    const opts=[{x:p.px+9,y:p.py-6,a:'start'},{x:p.px-9-w,y:p.py-6,a:'end'},{x:p.px+9,y:p.py-20,a:'start'},{x:p.px-9-w,y:p.py+6,a:'end'},{x:p.px+9,y:p.py+7,a:'start'},{x:p.px-9-w,y:p.py-20,a:'end'},{x:p.px+9,y:p.py+20,a:'start'},{x:p.px-9-w,y:p.py+20,a:'end'},{x:p.px-w/2,y:p.py-26,a:'start'},{x:p.px-w/2,y:p.py+12,a:'start'},{x:p.px+9,y:p.py-34,a:'start'},{x:p.px+9,y:p.py+34,a:'start'}];
+    for(const o of opts){const b={x:o.x,y:o.y,w:w,h:14};if(fits(b)){boxes.push(b);S('text',{x:o.a==='start'?o.x:o.x+w,y:o.y+11,'text-anchor':o.a,class:'lab',style:'font-size:11.5px'},svg).textContent=t;return}}})
+}
+function chartElev(){
+  const xs=R.map(r=>r.ft);
+  const r1=pearson(xs,R.map(r=>r.aj*100)),r2=pearson(xs,R.map(r=>r.depth));
+  $('#elevSub1').textContent=`share of annual flow arriving April–July · correlation r = ${r1.toFixed(2)} (${R.length} basins)`;
+  $('#elevSub2').textContent=`inches of runoff per year · correlation r = ${r2.toFixed(2)} (${R.length} basins)`;
+  scatter($('#c-elev1'),{ymax:.8,ystep:.2,yfmt:v=>Math.round(v*100)+'%',yfn:r=>r.aj,aria:'Scatter of April to July flow share against mean basin elevation',tip:r=>`${(r.aj*100).toFixed(0)}% of flow in April–July`});
+  scatter($('#c-elev2'),{ymax:40,ystep:10,yfmt:v=>v+' in',yfn:r=>r.depth,aria:'Scatter of runoff depth against mean basin elevation',tip:r=>`${r.depth.toFixed(1)} in/yr runoff`});
+}
+/* ---------- 04 cards ---------- */
+function chartCards(){
+  const el=$('#c-cards');el.innerHTML='';
+  R.forEach(r=>{const d=document.createElement('div');d.className='mini';
+    d.innerHTML=`<h4>${lab(r)}<span>${f0(r.mean)} cfs</span></h4><p>peak ${MOF[MNUM.indexOf(r.peak)]} · ${r.wy0}–${r.wy1}</p>`;el.appendChild(d);
+    const W=Math.max(150,d.clientWidth-24),H=96,m={l:4,r:4,t:6,b:16};const svg=S('svg',{width:W,height:H,viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':r.name+' monthly flow'},d);
+    const ymax=Math.max(...r.p90)*1.05,x=i=>m.l+(W-m.l-m.r)*i/11,y=v=>H-m.b-(H-m.t-m.b)*v/ymax;
+    const band=r.p90.map((v,i)=>(i?'L':'M')+x(i)+','+y(v)).join('')+r.p10.map((v,i)=>'L'+x(11-i)+','+y(r.p10[11-i])).join('')+'Z';
+    S('path',{d:band,fill:'var(--s1)',opacity:.16},svg);
+    const base=S('line',{x1:m.l,x2:W-m.r,y1:H-m.b,y2:H-m.b,class:'base'},svg);
+    S('path',{d:r.clim.map((v,i)=>(i?'L':'M')+x(i)+','+y(v)).join(''),fill:'none',stroke:'var(--s1)','stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'},svg);
+    const pi=r.clim.indexOf(Math.max(...r.clim));S('circle',{cx:x(pi),cy:y(r.clim[pi]),r:4,fill:'var(--s1)',stroke:'var(--surface)','stroke-width':2},svg);
+    [0,3,6,9].forEach(i=>S('text',{x:x(i),y:H-3,'text-anchor':i==0?'start':'middle',class:'ax',style:'font-size:10.5px'},svg).textContent=MO[i]);
+    const cross=S('line',{y1:m.t,y2:H-m.b,stroke:'var(--ink2)',opacity:0},svg);
+    const hit=S('rect',{x:0,y:0,width:W,height:H,fill:'transparent'},svg);
+    hit.addEventListener('pointermove',e=>{const b=svg.getBoundingClientRect(),i=Math.max(0,Math.min(11,Math.round((e.clientX-b.left-m.l)/((W-m.l-m.r)/11))));cross.setAttribute('x1',x(i));cross.setAttribute('x2',x(i));cross.setAttribute('opacity',.5);
+      showTip(`<b>${r.name} · ${MOF[i]}</b><br>mean ${f0(r.clim[i])} cfs<br><span class="m">typical year range ${f0(r.p10[i])}–${f0(r.p90[i])} (10th–90th pct)</span>`,e)});
+    hit.addEventListener('pointerleave',()=>{cross.setAttribute('opacity',0);hideTip()});
+  })
+}
+/* ---------- 05 variability ---------- */
+const VY=[2015,2016,2017,2018,2019,2020,2021,2022,2023,2024];let varMode='ratio';
+function varRows(){return R.map(r=>{const v=VY.map(y=>r.pk[y]?r.pk[y][0]:null);if(v.some(a=>a==null))return null;const mx=Math.max(...v),mn=Math.min(...v);return{r,v,mx,mn,ratio:mx/mn,diff:mx-mn,iMax:v.indexOf(mx),iMin:v.indexOf(mn)}}).filter(Boolean)}
+function vbar(x,y,w,h,r){r=Math.min(r,w/2,h);return`M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`}
+function chartVar(){
+  const el=$('#c-var');el.innerHTML='';
+  const rows=varRows().sort((a,b)=>varMode==='ratio'?b.ratio-a.ratio:b.diff-a.diff).slice(0,5);
+  const panels=rows.map(d=>{const p=document.createElement('div');p.className='vp';
+    p.innerHTML=`<h4>${lab(d.r)}</h4><div class="big">${varMode==='ratio'?d.ratio.toFixed(0)+'<small>×</small>':f0(d.diff)+' <small>cfs</small>'}</div><p>${f0(d.mn)} → ${f0(d.mx)} cfs</p>`;el.appendChild(p);return p});
+  rows.forEach((d,pi)=>{const p=panels[pi];
+    const W=Math.max(150,p.clientWidth),H=150,m={l:2,r:2,t:24,b:20},slot=(W-m.l-m.r)/10,bw=Math.min(18,slot-4);
+    const svg=S('svg',{width:W,height:H,viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':d.r.name+' peak-month flow by year'},p);
+    const y=v=>H-m.b-(H-m.t-m.b)*v/d.mx;
+    S('line',{x1:m.l,x2:W-m.r,y1:H-m.b,y2:H-m.b,class:'base'},svg);
+    d.v.forEach((v,i)=>{const cx=m.l+slot*(i+.5),h=Math.max(2,H-m.b-y(v)),col=i===d.iMax?'var(--s1)':i===d.iMin?'var(--s2)':'var(--lo)';
+      S('path',{d:vbar(cx-bw/2,H-m.b-h,bw,h,3),fill:col},svg);
+      const hit=S('rect',{x:cx-slot/2,y:0,width:slot,height:H-m.b,fill:'transparent'},svg);
+      const mo=d.r.pk[VY[i]][1];
+      hover(hit,()=>`<b>${d.r.name} · WY ${VY[i]}</b><br>${f0(v)} cfs in ${MOF[MNUM.indexOf(mo)]}<br><span class="m">${(v/d.mx*100).toFixed(0)}% of the decade's biggest peak month</span>`)});
+    [[d.iMax,d.mx],[d.iMin,d.mn]].forEach(([i,v])=>{const cx=m.l+slot*(i+.5),anc=cx<24?'start':cx>W-24?'end':'middle',lx=anc==='start'?cx-bw/2:anc==='end'?cx+bw/2:cx;
+      S('text',{x:lx,y:H-m.b-Math.max(2,H-m.b-y(v))-6,'text-anchor':anc,class:'val',style:'font-size:11.5px'},svg).textContent=f0(v)});
+    [0,5,9].forEach(i=>S('text',{x:m.l+slot*(i+.5),y:H-5,'text-anchor':i==0?'start':i==9?'end':'middle',class:'ax',style:'font-size:10.5px'},svg).textContent=VY[i])});
+  const top=varRows().sort((a,b)=>b.ratio-a.ratio)[0];$('#varLede').innerHTML=`Each river's highest monthly flow per water year, 2015–2024. The <b>${top.r.name}</b>'s biggest peak month (${f0(top.mx)} cfs) carried <b>${top.ratio.toFixed(0)}×</b> its smallest (${f0(top.mn)} cfs). Toggle to rank by difference in cfs.`;
+}
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{varMode=b.dataset.m;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));chartVar()}));
+/* ---------- 06 dams ---------- */
+function hbars(el,rows,max,step,fmt,axfmt,ml){
+  el.innerHTML='';const W=width(el),rowH=34,m={l:ml||132,r:56,t:6,b:26},H=m.t+m.b+rows.length*rowH;
+  const svg=S('svg',{width:W,height:H,viewBox:`0 0 ${W} ${H}`,role:'img'},el);const x=v=>m.l+(W-m.l-m.r)*v/max,g=S('g',{class:'grid'},svg);
+  for(let v=0;v<=max+1e-9;v+=step){S('line',{x1:x(v),x2:x(v),y1:m.t,y2:H-m.b},g);S('text',{x:x(v),y:H-8,'text-anchor':'middle',class:'ax'},svg).textContent=axfmt(v)}
+  rows.forEach((r,i)=>{const y=m.t+i*rowH+(rowH-20)/2,w=Math.max(3,x(r.v)-m.l);
+    S('text',{x:m.l-10,y:y+14,'text-anchor':'end',class:'lab'},svg).textContent=r.label;
+    S('path',{d:barPath(m.l,y,w,20,4),fill:'var(--hi)'},svg);
+    S('text',{x:m.l+w+8,y:y+14.5,class:'val'},svg).textContent=fmt(r.v);
+    hover(S('rect',{x:0,y:y-6,width:W,height:rowH,fill:'transparent'},svg),()=>r.tip)});
+  S('line',{x1:m.l,x2:m.l,y1:m.t,y2:H-m.b,class:'base'},svg);
+}
+function chartDams(){
+  const el=$('#c-dams');el.innerHTML='';
+  const panels=D.dams.map(d=>{const p=document.createElement('div');p.className='dp';
+    p.innerHTML=`<h4>${d.name}<span>${d.river} River</span></h4><p>holds up to ${f0(d.maxsto)} thousand acre-ft (${d.ratio.toFixed(1)} years of inflow) · WY ${d.wy0}–${d.wy1}</p>`;el.appendChild(p);return p});
+  D.dams.forEach((d,pi)=>{const p=panels[pi],W=Math.max(220,p.clientWidth),H=230,m={l:44,r:6,t:8,b:20};
+    const svg=S('svg',{width:W,height:H,viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':d.name+' inflow, release and storage by month'},p);
+    const fh=118,sy0=m.t+fh+22,sh=H-m.b-sy0,x=i=>m.l+(W-m.l-m.r)*(i+.5)/12;
+    const fmax=niceMax(Math.max(...d.inflow,...d.outflow,...d.natural)),fy=v=>m.t+fh-fh*v/fmax,sy=v=>sy0+sh-sh*v/d.maxsto;
+    const g=S('g',{class:'grid'},svg);
+    [0,fmax/2,fmax].forEach(v=>{S('line',{x1:m.l,x2:W-m.r,y1:fy(v),y2:fy(v)},g);S('text',{x:m.l-6,y:fy(v)+4,'text-anchor':'end',class:'ax'},svg).textContent=f0(v)});
+    S('line',{x1:m.l,x2:W-m.r,y1:fy(0),y2:fy(0),class:'base'},svg);
+    const L=(arr,c)=>S('path',{d:arr.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+','+fy(v).toFixed(1)).join(''),fill:'none',stroke:c,'stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'},svg);
+    const nl=L(d.natural,'var(--ink2)');nl.setAttribute('stroke-dasharray','5 4');nl.setAttribute('stroke-width',1.5);
+    L(d.inflow,'var(--s1)');L(d.outflow,'var(--s2)');
+    const pi_=d.inflow.indexOf(Math.max(...d.inflow)),po=d.outflow.indexOf(Math.max(...d.outflow));
+    S('circle',{cx:x(pi_),cy:fy(d.inflow[pi_]),r:4.5,fill:'var(--s1)',stroke:'var(--surface)','stroke-width':2},svg);
+    S('circle',{cx:x(po),cy:fy(d.outflow[po]),r:4.5,fill:'var(--s2)',stroke:'var(--surface)','stroke-width':2},svg);
+    // storage strip
+    [0,d.maxsto].forEach(v=>{S('text',{x:m.l-6,y:sy(v)+4,'text-anchor':'end',class:'ax'},svg).textContent=v?f0(v):'0'});
+    S('text',{x:m.l+2,y:sy0-7,'text-anchor':'start',class:'ax',style:'font-size:10.5px'},svg).textContent='storage, thousand acre-ft';
+    S('line',{x1:m.l,x2:W-m.r,y1:sy(0),y2:sy(0),class:'base'},svg);
+    const area=d.storage.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+','+sy(v).toFixed(1)).join('');
+    S('path',{d:area+`L${x(11)},${sy(0)}L${x(0)},${sy(0)}Z`,fill:'var(--ink2)',opacity:.28},svg);
+    S('path',{d:area,fill:'none',stroke:'var(--ink2)','stroke-width':2,'stroke-linejoin':'round'},svg);
+    MO.forEach((mo,i)=>{if(i%3===0)S('text',{x:x(i),y:H-5,'text-anchor':'middle',class:'ax',style:'font-size:10.5px'},svg).textContent=mo});
+    const cross=S('line',{y1:m.t,y2:sy(0),stroke:'var(--ink2)','stroke-width':1,opacity:0},svg);
+    const hit=S('rect',{x:m.l,y:0,width:W-m.l-m.r,height:H-m.b,fill:'transparent'},svg);
+    hit.addEventListener('pointermove',e=>{const b=svg.getBoundingClientRect(),i=Math.max(0,Math.min(11,Math.floor((e.clientX-b.left-m.l)/((W-m.l-m.r)/12))));
+      cross.setAttribute('x1',x(i));cross.setAttribute('x2',x(i));cross.setAttribute('opacity',.5);
+      showTip(`<b>${d.name} · ${MOF[i]}</b><table><tr><td><span style="color:var(--s1)">●</span> inflow</td><td><b>${f0(d.inflow[i])}</b> cfs</td></tr><tr><td><span style="color:var(--s2)">●</span> release</td><td><b>${f0(d.outflow[i])}</b> cfs</td></tr><tr><td><span style="color:var(--ink2)">●</span> storage</td><td><b>${f0(d.storage[i])}</b> TAF</td></tr><tr><td>- - natural</td><td><b>${f0(d.natural[i])}</b> cfs</td></tr></table>`,e)});
+    hit.addEventListener('pointerleave',()=>{cross.setAttribute('opacity',0);hideTip()});
+  });
+  const g2=R.filter(r=>r.gshare!=null).map(r=>({r,v:(r.gnat-r.gmean)*0.7236})).sort((a,b)=>b.v-a.v).map(o=>({label:o.r.name,v:o.v,tip:`<b>${o.r.name}</b><br>${f0(o.r.gnat)} cfs natural, ${f0(o.r.gmean)} cfs measured<br><span class="m">${((1-o.r.gshare)*100).toFixed(0)}% of natural flow withdrawn · ${o.r.gn} water years, ${o.r.gwy0}–${o.r.gwy1}</span>`}));
+  const gmax=niceMax(g2[0].v*1.02);hbars($('#c-dam-gauge'),g2,gmax,niceStep(gmax/5),v=>f0(v),v=>f0(v),100);
+  const cap=D.dams.map(d=>d.capture),sm=D.dams.map(d=>d.summer),o=D.dams.find(d=>d.id==='ORO');
+  $('#damLede').innerHTML=`Reservoirs hold back <b>${Math.round(Math.min(...cap)*100)}–${Math.round(Math.max(...cap)*100)}%</b> of March–June inflow and release <b>${Math.min(...sm).toFixed(1)}–${Math.max(...sm).toFixed(1)}×</b> their inflow in July–September. At Oroville, inflow peaks in ${MOF[MNUM.indexOf(o.peakIn)]} and release in ${MOF[MNUM.indexOf(o.peakOut)]}.`;
+}
+/* ---------- 06 map ---------- */
+const TOP=D.top.map(t=>({...t,r:byId[t.id]}));
+const gQ=(r,mi)=>r.clim[mi];
+function sizeK(px){return D.map.w/px}
+const LG_MIN=20,LG_MAX=12000;
+function flowT(q){return Math.max(0,Math.min(1,Math.log(Math.max(q,LG_MIN)/LG_MIN)/Math.log(LG_MAX/LG_MIN)))}
+function streamStyle(t,c,mi,dispW){
+  const r=t.r,Q=gQ(r,mi),ratio=Math.pow(10,Math.log10(.004)*(1-(c+.5)/8));
+  const bo=dispW<300?1.8:1;const wpx=bo*Math.max(.5*dispW/520,.10*Math.sqrt(Q*ratio)*dispW/520);
+  const col=sq(flowT(Q*Math.pow(ratio,.8)));
+  return{stroke:col,'stroke-width':(wpx*D.map.w/dispW).toFixed(2)}}
+function buildMapDefs(){
+  const defs=$('#defs');defs.innerHTML='';
+  TOP.forEach(t=>{for(let c=0;c<8;c++){if(t.classes[c])S('path',{id:`st-${t.id}-${c}`,d:t.classes[c]},defs)} S('path',{id:`bs-${t.id}`,d:t.basin},defs)})
+}
+function drawMap(svg,mi,dispW,opts){
+  svg.innerHTML='';svg.setAttribute('viewBox',`${D.map.X0} ${D.map.Y0} ${D.map.w} ${D.map.h}`);
+  const bg=S('g',{fill:'none'},svg);
+  TOP.forEach(t=>{S('use',{href:'#bs-'+t.id,fill:dark?'rgba(255,255,255,.035)':'rgba(25,25,25,.035)',stroke:'var(--map-line)','stroke-width':(1*D.map.w/dispW).toFixed(2),'stroke-dasharray':`${4*D.map.w/dispW} ${3*D.map.w/dispW}`},bg)});
+  const g=S('g',{fill:'none','stroke-linecap':'round','stroke-linejoin':'round'},svg);
+  TOP.forEach(t=>{for(let c=0;c<8;c++){if(!t.classes[c])continue;S('use',{href:`#st-${t.id}-${c}`,...streamStyle(t,c,mi,dispW),class:'su'},g)}});
+  const gm=S('g',{},svg);
+  TOP.forEach(t=>{const Q=gQ(t.r,mi),rad=(3+Math.sqrt(Q)*.075)*(opts.dot||1)*D.map.w/dispW*(dispW/520);
+    S('circle',{cx:t.outlet[0],cy:t.outlet[1],r:rad.toFixed(1),fill:sq(.85),stroke:'var(--surface)','stroke-width':(2*D.map.w/dispW*(dispW/520)).toFixed(1)},gm)});
+}
+const GL={};
+let curM=6,playT=null;
+function renderBig(){
+  const el=$('#bigmap'),svg=$('#bigsvg'),dw=el.clientWidth||520;
+  drawMap(svg,curM,dw,{dot:1});
+  $('#mname').innerHTML=`${MOF[curM]}<small>mean monthly flow</small>`;
+  const ov=$('#bigov');ov.innerHTML='';
+  const pct=(x,y)=>[(x-D.map.X0)/D.map.w*100,(y-D.map.Y0)/D.map.h*100];
+  Object.entries(D.map.places).forEach(([n,[x,y]])=>{if(['Oroville','Visalia','Chico','Sacramento','Modesto'].includes(n))return;const[px,py]=pct(x+D.map.X0,y+D.map.Y0);
+    const d=document.createElement('div');d.className='pd';d.style.left=px+'%';d.style.top=py+'%';ov.appendChild(d);
+    const l=document.createElement('div');l.className='pl';l.style.left=px+'%';l.style.top=py+'%';l.textContent=n;ov.appendChild(l)});
+  TOP.forEach(t=>{const[px,py]=pct(t.outlet[0],t.outlet[1]);const d=document.createElement('div');d.className='gl';d.style.left=px+'%';d.style.top=py+'%';const pl=GL[t.id];if(pl)d.style.transform=pl;
+    d.innerHTML=`${t.r.name}<small>${f0(gQ(t.r,curM))} cfs</small>`;ov.appendChild(d)});
+  $('#mslider').value=curM;
+  document.querySelectorAll('#mlabels span').forEach((s,i)=>s.classList.toggle('on',i===curM));
+  document.querySelectorAll('#minis .mapbox').forEach((b,i)=>b.classList.toggle('on',i===curM));
+  // rows
+  const rows=$('#mrows');rows.innerHTML='';
+  TOP.forEach(t=>{const r=t.r,Q=gQ(r,curM);const d=document.createElement('div');d.className='rrow';
+    const W=150,H=34,mx=Math.max(...r.clim)*1.05;
+    const pts=r.clim.map((v,i)=>[2+(W-4)*i/11,H-3-(H-8)*v/mx]);
+    d.innerHTML=`<b>${r.name}</b><svg width="100%" height="${H}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join('')}" fill="none" stroke="var(--s1)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" opacity=".55"/><circle cx="${pts[curM][0]}" cy="${pts[curM][1]}" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="v">${f0(Q)}<small>${(Q/r.mean).toFixed(1)}× avg</small></div>`;
+    rows.appendChild(d)});
+}
+function buildMinis(){
+  const el=$('#minis');el.innerHTML='';
+  MO.forEach((mo,i)=>{const b=document.createElement('div');b.className='mapbox';b.setAttribute('role','button');b.setAttribute('aria-label',MOF[i]);b.tabIndex=0;
+    const svg=document.createElementNS(NS,'svg');svg.setAttribute('preserveAspectRatio','none');b.appendChild(svg);
+    const n=document.createElement('div');n.className='mn';n.textContent=mo;b.appendChild(n);
+    const tot=TOP.reduce((s,t)=>s+gQ(t.r,i),0);const tt=document.createElement('div');tt.className='tt';tt.textContent=f0(tot)+' cfs';b.appendChild(tt);
+    el.appendChild(b);const dw=b.clientWidth||170;drawMap(svg,i,dw,{dot:.8});
+    b.addEventListener('click',()=>{curM=i;stop();renderBig()});b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();curM=i;stop();renderBig()}});
+    hover(b,e=>`<b>${MOF[i]}</b><table>${TOP.map(t=>`<tr><td>${t.r.name}</td><td><b>${f0(gQ(t.r,i))}</b> cfs</td></tr>`).join('')}</table><span class="m">sum of five rivers: ${f0(tot)} cfs</span>`)
+  })
+}
+function stop(){if(playT){clearInterval(playT);playT=null;$('#play').textContent='▶ Play'}}
+function legendCanvas(id,fn){const cv=$(id),ctx=cv.getContext('2d');for(let i=0;i<180;i++){ctx.fillStyle=fn(i/179);ctx.fillRect(i,0,1,10)}}
+/* ---------- table ---------- */
+let sortK='mean',sortD=-1;
+function buildTable(){
+  const cols=[['name','River / gauge'],['period','Period'],['elev','Basin elev. ft'],['mean','Mean cfs'],['taf','kAF/yr'],['area','mi²'],['depth','Depth in/yr'],['peak','Peak month'],['aj','Apr–Jul'],['cv','Annual CV']];
+  const rows=R.map(r=>({...r,period:r.wy0*10000+r.wy1,peakI:MNUM.indexOf(r.peak)})).sort((a,b)=>{const k=sortK==='peak'?'peakI':sortK;const A=a[k],B=b[k];return(typeof A==='string'?A.localeCompare(B):A-B)*sortD});
+  const t=$('#dtable');t.innerHTML='<thead><tr>'+cols.map(c=>`<th data-k="${c[0]}">${c[1]}${sortK===c[0]?(sortD<0?' ↓':' ↑'):''}</th>`).join('')+'</tr></thead><tbody>'+
+   rows.map(r=>`<tr><td><b>${r.name}</b> <a href="${r.src[1]}" target="_blank" rel="noopener" style="color:var(--ink2);font-size:12px">${r.src[0]}</a></td><td>${r.wy0}–${r.wy1}</td><td>${f0(r.elev*3.28084)}</td><td>${f0(r.mean)}</td><td>${f0(r.taf)}</td><td>${r.area.toLocaleString()}</td><td>${r.depth.toFixed(1)}</td><td>${MOF[r.peakI]}</td><td>${(r.aj*100).toFixed(0)}%</td><td>${r.cv.toFixed(2)}</td></tr>`).join('')+'</tbody>';
+  t.querySelectorAll('th').forEach(th=>th.addEventListener('click',()=>{const k=th.dataset.k;if(sortK===k)sortD*=-1;else{sortK=k;sortD=(k==='name'||k==='period')?1:-1}buildTable()}));
+}
+/* ---------- text ---------- */
+function fillText(){
+  $('#heroTxt').innerHTML=`Five rivers (${top5.map(r=>r.name).join(', ')}) carry ${Math.round(top5share*100)}% of the total.`;
+}
+/* ---------- orchestrate ---------- */
+function renderAll(){
+  dark=isDark();document.documentElement.style.setProperty('--ar',D.map.w+'/'+D.map.h);document.documentElement.style.setProperty('--hs',`url("${dark?HS_D:HS_L}")`);
+  chartRank();chartDepth();chartHeat();chartElev();chartCards();chartVar();chartDams();
+  buildMapDefs();buildMinis();renderBig();
+  legendCanvas('#maplg',t=>sq(t));buildTable();
+}
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(renderAll,150)});
+$('#themebtn').addEventListener('click',()=>{const nd=!isDark();document.documentElement.setAttribute('data-theme',nd?'dark':'light');try{localStorage.setItem('sierra-theme',nd?'dark':'light')}catch(e){}renderAll()});
+try{const t=localStorage.getItem('sierra-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(!document.documentElement.getAttribute('data-theme'))renderAll()});
+$('#mlabels').innerHTML=MO.map((m,i)=>`<span data-i="${i}">${m}</span>`).join('');
+$('#mlabels').addEventListener('click',e=>{const i=e.target.dataset.i;if(i!=null){curM=+i;stop();renderBig()}});
+$('#mslider').addEventListener('input',e=>{curM=+e.target.value;stop();renderBig()});
+$('#play').addEventListener('click',()=>{if(playT){stop();return}$('#play').textContent='❚❚ Pause';playT=setInterval(()=>{curM=(curM+1)%12;renderBig()},1000)});
+fillText();renderAll();
+window.__ready=true;
+</script>
+</body>
+</html>

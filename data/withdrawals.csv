@@ -1,0 +1,11 @@
+station_id,river,first_wy,last_wy,n_water_years,natural_mean_cfs,measured_mean_cfs,difference_cfs,difference_kaf_yr,fraction_of_natural_removed
+SBF,San Joaquin,1971,2025,55,2475,722,1753,1268,0.708
+TLG,Tuolumne,1972,2025,54,2655,1054,1601,1158,0.603
+SNS,Stanislaus,1971,2025,55,1605,769,836,605,0.521
+FTO,Feather,1989,2025,37,5911,5325,586,424,0.099
+MKM,Mokelumne,1971,2025,55,1039,733,306,221,0.294
+AMF,American,1971,2025,55,3692,3623,69,50,0.019
+MRC,Merced,1971,2024,54,1392,1332,60,43,0.043
+KGF,Kings,1971,2025,54,2347,2314,33,24,0.014
+CSN,Cosumnes,1971,2025,55,549,519,30,22,0.055
+KWT,Kaweah,1971,2025,48,617,610,7,5,0.013
